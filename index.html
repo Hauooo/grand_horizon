@@ -271,9 +271,9 @@ footer{
       </label>
       <a class="season-guide" href="./weekly.html">Weekly Locals</a>
     </div>
-    <p class="eyebrow">Grand Archive TCG · Malaysia</p>
+    <p class="eyebrow">Grand Archive TCG</p>
     <h1>Grand <em>Horizon</em></h1>
-    <p class="subline">Store championships across Malaysia — locations cross-checked against Google Places.</p>
+    <p class="subline">Store championships and regionals across Malaysia and the region — locations cross-checked against Google Places.</p>
   </header>
 
   <div class="controls">
@@ -355,6 +355,7 @@ footer{
       rawDate: event.date || null,
       address: event.address || 'Location to be confirmed',
       state: event.state || 'TBC',
+      country: event.country || 'Malaysia',
       country: event.country || 'Malaysia',
       verified: !!event.verified,
       type: type,
@@ -553,7 +554,7 @@ footer{
             </div>
             <h2 class="store">${event.store}</h2>
             <div class="address">${event.address}</div>
-            <div class="state-tag">${event.state || 'TBC'}</div>
+            <div class="state-tag">${event.country || 'Malaysia'} · ${event.state || 'TBC'}</div>
             <div class="meta-row">
               <span class="date ${event.isTBD ? 'tbd' : ''}">${formatDateForCard(event)}</span>
               <span>${event.type === 'regional' ? 'Regional' : 'Store Championship'}</span>
