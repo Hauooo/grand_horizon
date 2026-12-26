@@ -25,19 +25,21 @@ Row Level Security is enabled on all tables (`seasons`, `stores`, `venues`, `eve
 
 The main page displays:
 
-- the active PRD season banner
-- all seasonal events, filterable by search, state, and status (all / date TBD / needs address)
+- a database-driven season banner with the season logo, name, status, and guide
+- a season dropdown when two or more seasons exist
+- the newest active season by default, or the valid `?season=<slug>` selection
+- seasonal events, filterable by search, state, and status (all / date TBD / needs address)
 - TBD-date events shown until confirmed
 - store cards with venue verification and map directions, linking through to each store's detail page
 - separate styling for regional tournaments
-
-**Known gap:** past events are not yet auto-hidden once their date has passed — the filter set currently covers search/state/status only, not date. Worth fixing before the season is further along.
+Past-dated events are hidden for active seasons only. Archived seasons show all
+events, including past-dated ones. TBD-date events are always retained.
 
 ## Store detail pages
 
 Every store (41 total) has a detail page at `stores/<Store Name>/index.html`. Rather than 41 separate static files, each is a small wrapper that sets a `slug` and loads one shared template (`stores/_template/render.js` + `style.css`), which queries the `store_detail_summary` Supabase view for that store's data.
 
-Optional per-event fields — `format`, `entry_fee`, `registration_window`, `round1_time`, `registration_url`, `poster_url`, `prize_structure`, `highlights` — are nullable. A store's page shows whatever's been filled in and falls back to a plain "details coming soon" note (linking to the PRD Season Guide) for whatever hasn't. This means updating a store's info is a database edit, not an HTML edit, and pages upgrade automatically as organisers share their poster/prize details.
+Optional per-event fields — `format`, `entry_fee`, `registration_window`, `round1_time`, `registration_url`, `poster_url`, `prize_structure`, `highlights` — are nullable. A store's page shows whatever has been filled in and falls back to a plain "details coming soon" note for fields that have not. This means updating a store's info is a database edit, not an HTML edit, and pages upgrade automatically as organisers share their poster/prize details.
 
 The Weatherlight Enterprise is currently the only fully-populated example (real prize structure, entry fee, registration form, and poster image), migrated in from what was previously a one-off hardcoded page.
 
@@ -52,11 +54,32 @@ The Weatherlight Enterprise is currently the only fully-populated example (real 
 - `stores/_template/` — shared `render.js` and `style.css` used by every store detail page
 - `stores/<Store Name>/index.html` — one lightweight wrapper per store (41 total), pointing the shared template at that store's slug
 
+## Season launch and archive workflow
+
+Run the SQL files in this order when launching a season:
+
+1. `cbl-season.sql` inserts or updates the season record. Add verified store,
+   venue, and event rows to that file before running it.
+2. `archive-prd-season.sql` archives PRD. It is listed second so the CBL season
+   record exists before PRD becomes archived.
+
+The dashboard loads season metadata from `seasons`, accepts
+`?season=<slug>`, and remembers the selected season via `replaceState` when
+switching. Detail-page links carry the season slug and query
+`store_detail_summary` for that same season.
+
+To prepare a new season:
+
+- confirm the exact season name, slug, dates, guide URL, and logo URL
+- provide every store championship as store name, date, address, and Google Maps URL
+- confirm regional names, dates, addresses, and map links
+- add CBL SQL store/venue/event upserts using explicit existing slugs
+- create thin wrapper pages for any genuinely new stores
+
 ## Notes for future expansion
 
 The project is intentionally structured to support future features such as:
 
-- auto-hiding past events once their date has passed (see Known gap above)
 - more detailed season qualification tracking
 - stronger venue validation workflows
 - a separate life-counter or streaming overlay tool

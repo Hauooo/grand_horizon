@@ -2,6 +2,7 @@
   const SLUG = window.GA_STORE_SLUG;
   const EVENT_TYPE = window.GA_EVENT_TYPE || 'store_championship';
   const app = document.getElementById('app');
+  let seasonSlug = 'prd-2026';
   const FMT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
 
   function escapeHtml(str) {
@@ -21,7 +22,7 @@
 
   function prizeListHtml(prizeStructure) {
     if (!prizeStructure) {
-      return `<p class="pending">Prize details will be announced by the store closer to the event. Check the <a href="https://storage.googleapis.com/omnidex/seasons/PRD%20Season%20Guide.pdf" target="_blank" rel="noopener noreferrer" style="color: var(--gold);">PRD Season Guide</a> for baseline structure.</p>`;
+      return `<p class="pending">Prize details will be announced by the store closer to the event. Check the season guide for baseline structure.</p>`;
     }
     const lines = prizeStructure.split('\n').map(l => l.trim()).filter(Boolean);
     return `<ul>${lines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`;
@@ -34,7 +35,7 @@
     document.title = `${row.store_name} | Store Championship`;
 
     const metaLines = [
-      `<div><strong>Store championship:</strong> PRD season at ${escapeHtml(row.store_name)}</div>`,
+      `<div><strong>Store championship:</strong> ${escapeHtml(row.season_name || row.season_slug || 'Season')} at ${escapeHtml(row.store_name)}</div>`,
       `<div><strong>Date:</strong> ${dateStr ? escapeHtml(dateStr) : 'To be announced'}</div>`,
       `<div><strong>Venue:</strong> ${escapeHtml(row.address)}</div>`,
     ];
@@ -50,7 +51,7 @@
       ctas.push(`<span class="cta primary disabled">Registration opening soon</span>`);
     }
     ctas.push(`<a class="cta secondary" href="${escapeHtml(row.google_maps_url)}" target="_blank" rel="noopener noreferrer">Get directions</a>`);
-    ctas.push(`<a class="cta secondary" href="../../index.html">Back to list</a>`);
+    ctas.push(`<a class="cta secondary" href="../../index.html?season=${encodeURIComponent(seasonSlug)}">Back to list</a>`);
 
     app.innerHTML = `
       <div class="page">
@@ -59,7 +60,7 @@
             <p class="eyebrow">Grand Archive TCG</p>
             <div style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);">${row.event_type === 'regional' ? 'Regional championship' : 'Store championship'}</div>
           </div>
-          <a class="back" href="../../index.html">← Back to Horizon</a>
+          <a class="back" href="../../index.html?season=${encodeURIComponent(seasonSlug)}">← Back to Horizon</a>
         </div>
 
         <div class="content">
@@ -99,11 +100,12 @@
     }
     const cfg = window.GA_HORIZON_CONFIG;
     const supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: false } });
+    seasonSlug = new URLSearchParams(window.location.search).get('season') || cfg.seasonSlug || 'prd-2026';
 
     const { data, error } = await supabase
       .from('store_detail_summary')
       .select('*')
-      .eq('season_slug', cfg.seasonSlug || 'prd-2026')
+      .eq('season_slug', seasonSlug)
       .eq('store_slug', SLUG)
       .eq('event_type', EVENT_TYPE)
       .maybeSingle();

@@ -64,6 +64,11 @@ header{ padding: 56px 0 28px 0; border-bottom: 1px solid var(--line); }
    padding:10px 14px; white-space:nowrap;
 }
 .season-guide:hover{ border-color: var(--gold); }
+.season-picker{
+  display:flex; align-items:center; gap:8px; margin-left:auto;
+  font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--parchment-mute);
+}
+.season-picker select{ min-width:170px; }
 .eyebrow{
   font-family:'IBM Plex Mono', monospace;
   font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
@@ -254,13 +259,17 @@ footer{
   <header>
     <div class="season-banner">
       <div class="season-banner-left">
-        <img class="season-logo" src="PRD_Logo.png" alt="PRD season logo" />
+        <img class="season-logo" id="seasonLogo" src="PRD_Logo.png" alt="Season logo" />
         <div>
-          <div class="season-badge">PRD Season</div>
+          <div class="season-badge" id="seasonBadge">PRD Season</div>
           <p class="season-status" id="seasonStatus">Season active</p>
         </div>
       </div>
-      <a class="season-guide" href="https://storage.googleapis.com/omnidex/seasons/PRD%20Season%20Guide.pdf" target="_blank" rel="noopener noreferrer">PRD Season Guide</a>
+      <a class="season-guide" id="seasonGuide" href="https://storage.googleapis.com/omnidex/seasons/PRD%20Season%20Guide.pdf" target="_blank" rel="noopener noreferrer">PRD Season Guide</a>
+      <label class="season-picker" id="seasonPicker" hidden>Season
+        <select id="seasonSelect" aria-label="Select season"></select>
+      </label>
+      <a class="season-guide" href="./weekly.html">Weekly Locals</a>
     </div>
     <p class="eyebrow">Grand Archive TCG · Malaysia</p>
     <h1>Grand <em>Horizon</em></h1>
@@ -273,6 +282,7 @@ footer{
       <input type="text" id="searchInput" placeholder="Search by store name…">
     </div>
     <select id="stateFilter"></select>
+    <select id="countryFilter"></select>
     <div class="toggle-group" id="statusToggle">
       <button data-mode="all" class="on">All events</button>
       <button data-mode="tbd">Date TBD</button>
@@ -297,8 +307,17 @@ footer{
 <script>
   const CONFIG = window.GA_HORIZON_CONFIG || {};
   const DEFAULT_EVENTS = CONFIG.fallbackEvents || [];
+  let selectedSeason = null;
+  let seasons = [];
   const FMT = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const monthNames = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
+  let currentEvents = [];
+
+  function escapeHtml(value) {
+    const div = document.createElement('div');
+    div.textContent = value == null ? '' : String(value);
+    return div.innerHTML;
+  }
 
   async function hydrateRuntimeConfig() {
     try {
@@ -320,7 +339,8 @@ footer{
   function getDetailUrl(storeName, type) {
     if (!storeName) return '';
     const base = type === 'regional' ? './regionals/' : './stores/';
-    return `${base}${encodeURIComponent(storeName)}/index.html`;
+    const seasonParam = selectedSeason?.slug ? `?season=${encodeURIComponent(selectedSeason.slug)}` : '';
+    return `${base}${encodeURIComponent(storeName)}/index.html${seasonParam}`;
   }
 
   function normalizeEvent(event) {
@@ -335,6 +355,7 @@ footer{
       rawDate: event.date || null,
       address: event.address || 'Location to be confirmed',
       state: event.state || 'TBC',
+      country: event.country || 'Malaysia',
       verified: !!event.verified,
       type: type,
       mapsUrl: event.mapsUrl || 'https://maps.google.com',
@@ -355,12 +376,97 @@ footer{
       rawDate: row.date || null,
       address: venueAddress,
       state: row.state || 'TBC',
+      country: row.country || 'Malaysia',
       verified: !!row.is_verified,
       type: type,
       mapsUrl: row.google_maps_url || 'https://maps.google.com',
       detailUrl: getDetailUrl(storeName, type),
       isTBD: !!row.date_tbd
     };
+  }
+
+  function getSupabaseClient() {
+    if (!CONFIG.useSupabase || !CONFIG.supabaseUrl || CONFIG.supabaseUrl.includes('YOUR_PROJECT') || !window.supabase) return null;
+    return window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey, { auth: { persistSession: false } });
+  }
+
+  function newestActiveSeason(items) {
+    return [...items]
+      .filter(season => season.status === 'active')
+      .sort((a, b) => String(b.start_date || '').localeCompare(String(a.start_date || '')))[0] || null;
+  }
+
+  async function loadSeasons() {
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      return [{
+        slug: CONFIG.seasonSlug || 'prd-2026',
+        name: 'PRD Season 2026',
+        status: 'active',
+        guide_url: 'https://storage.googleapis.com/omnidex/seasons/PRD%20Season%20Guide.pdf',
+        logo_url: 'PRD_Logo.png'
+      }];
+    }
+    const { data, error } = await supabase
+      .from('seasons')
+      .select('slug,name,start_date,end_date,status,guide_url,logo_url')
+      .order('start_date', { ascending: false });
+    if (error) {
+      console.error('Supabase season load failed:', error);
+      return [{
+        slug: CONFIG.seasonSlug || 'prd-2026',
+        name: 'PRD Season 2026',
+        status: 'active',
+        guide_url: 'https://storage.googleapis.com/omnidex/seasons/PRD%20Season%20Guide.pdf',
+        logo_url: 'PRD_Logo.png'
+      }];
+    }
+    return Array.isArray(data) ? data : [];
+  }
+
+  function chooseSeason(items) {
+    const requested = new URLSearchParams(window.location.search).get('season');
+    const validRequested = requested && items.find(season => season.slug === requested);
+    return validRequested || newestActiveSeason(items) || [...items].sort((a, b) => String(b.start_date || '').localeCompare(String(a.start_date || '')))[0] || null;
+  }
+
+  function renderSeasonBanner() {
+    const badge = document.getElementById('seasonBadge');
+    const status = document.getElementById('seasonStatus');
+    const logo = document.getElementById('seasonLogo');
+    const guide = document.getElementById('seasonGuide');
+    const picker = document.getElementById('seasonPicker');
+    const select = document.getElementById('seasonSelect');
+    if (!selectedSeason) return;
+
+    badge.textContent = selectedSeason.name || selectedSeason.slug;
+    status.textContent = `${selectedSeason.status || 'unknown'} season`;
+    if (selectedSeason.logo_url) {
+      logo.src = selectedSeason.logo_url;
+      logo.alt = `${selectedSeason.name || selectedSeason.slug} logo`;
+      logo.hidden = false;
+    } else {
+      logo.removeAttribute('src');
+      logo.alt = '';
+      logo.hidden = true;
+    }
+    if (selectedSeason.guide_url) {
+      guide.href = selectedSeason.guide_url;
+      guide.textContent = 'Season Guide';
+      guide.hidden = false;
+    } else {
+      guide.hidden = true;
+    }
+
+    if (seasons.length >= 2) {
+      picker.hidden = false;
+      select.innerHTML = seasons
+        .sort((a, b) => String(b.start_date || '').localeCompare(String(a.start_date || '')))
+        .map(season => `<option value="${season.slug}" ${season.slug === selectedSeason.slug ? 'selected' : ''}>${escapeHtml(season.name || season.slug)}</option>`)
+        .join('');
+    } else {
+      picker.hidden = true;
+    }
   }
 
   function formatDateForCard(event) {
@@ -386,7 +492,7 @@ footer{
     const { data, error } = await supabase
       .from('season_event_summary')
       .select('*')
-      .eq('season_slug', CONFIG.seasonSlug || 'prd-2026')
+      .eq('season_slug', selectedSeason?.slug || CONFIG.seasonSlug || 'prd-2026')
       .order('date', { ascending: true, nullsFirst: true });
 
     if (error) {
@@ -462,6 +568,7 @@ footer{
 
   const searchInput = document.getElementById('searchInput');
   const stateFilter = document.getElementById('stateFilter');
+  const countryFilter = document.getElementById('countryFilter');
   const statusToggle = document.getElementById('statusToggle');
   const countLabel = document.getElementById('countLabel');
 
@@ -472,18 +579,36 @@ footer{
     stateFilter.value = 'all';
   }
 
+  function refreshCountries(events) {
+    const countries = [...new Set(events.map(event => normalizeState(event.country || 'Malaysia')))].sort();
+    countryFilter.innerHTML = '<option value="all">All countries</option>' + countries.map(country => `<option value="${country}">${country}</option>`).join('');
+    countryFilter.value = 'all';
+  }
+
+  function isPastEvent(event) {
+    // TBD-date events have nothing to compare against, so they never count as "past".
+    if (event.isTBD || !event.rawDate) return false;
+    const eventDate = new Date(event.rawDate + 'T00:00:00');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return eventDate < today;
+  }
+
   function applyFilters(events) {
     const term = searchInput.value.trim().toLowerCase();
     const selectedState = normalizeState(stateFilter.value);
+    const selectedCountry = normalizeState(countryFilter.value);
     const mode = document.querySelector('#statusToggle button.on')?.dataset.mode || 'all';
 
     const filtered = events.filter(event => {
       const eventState = normalizeState(event.state);
       const matchesSearch = !term || (event.store || '').toLowerCase().includes(term);
       const matchesState = selectedState === 'all' || eventState === selectedState;
+      const matchesCountry = selectedCountry === 'all' || normalizeState(event.country || 'Malaysia') === selectedCountry;
       const matchesMode = mode === 'all' ? true : mode === 'tbd' ? event.isTBD : !event.verified;
+      const isVisible = selectedSeason?.status !== 'active' || !isPastEvent(event);
 
-      return matchesSearch && matchesState && matchesMode;
+      return matchesSearch && matchesState && matchesCountry && matchesMode && isVisible;
     });
 
     renderTally(filtered);
@@ -500,19 +625,42 @@ footer{
     }
 
     await hydrateRuntimeConfig();
+    seasons = await loadSeasons();
+    selectedSeason = chooseSeason(seasons);
+    renderSeasonBanner();
 
-    const EVENTS = await loadEvents();
+    const seasonSelect = document.getElementById('seasonSelect');
+    seasonSelect.addEventListener('change', async () => {
+      const next = seasons.find(season => season.slug === seasonSelect.value);
+      if (!next) return;
+      selectedSeason = next;
+      const url = new URL(window.location.href);
+      url.searchParams.set('season', next.slug);
+      window.history.replaceState({}, '', url);
+      renderSeasonBanner();
+      currentEvents = await loadEvents();
+      refreshStates(currentEvents);
+      refreshCountries(currentEvents);
+      applyFilters(currentEvents);
+      searchInput.value = '';
+      stateFilter.value = 'all';
+      countryFilter.value = 'all';
+    });
 
-    refreshStates(EVENTS);
-    applyFilters(EVENTS);
+    currentEvents = await loadEvents();
 
-    searchInput.addEventListener('input', () => applyFilters(EVENTS));
-    stateFilter.addEventListener('change', () => applyFilters(EVENTS));
+    refreshStates(currentEvents);
+    refreshCountries(currentEvents);
+    applyFilters(currentEvents);
+
+    searchInput.addEventListener('input', () => applyFilters(currentEvents));
+    stateFilter.addEventListener('change', () => applyFilters(currentEvents));
+    countryFilter.addEventListener('change', () => applyFilters(currentEvents));
     statusToggle.addEventListener('click', (event) => {
       const button = event.target.closest('button');
       if (!button) return;
       statusToggle.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', btn === button));
-      applyFilters(EVENTS);
+      applyFilters(currentEvents);
     });
   }
 

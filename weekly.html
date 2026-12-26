@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Weekly Locals — Grand Horizon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/jpeg" href="./favicon.jpg">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --ink-0: #101220; --ink-1: #1A1D2E; --ink-2: #23273B; --line: #33384f;
+  --parchment: #EAE3D2; --parchment-mute: #8f8b7c;
+  --gold: #C9A24B; --gold-bright: #E4C878; --water: #3A7CA5;
+}
+*{ box-sizing: border-box; }
+body{
+  margin:0; background: radial-gradient(ellipse 120% 80% at 50% -10%, #1c1f33 0%, var(--ink-0) 55%);
+  color: var(--parchment); font-family: 'Work Sans', sans-serif; min-height: 100vh; padding: 0 0 80px 0;
+}
+.wrap{ max-width: 900px; margin: 0 auto; padding: 0 32px; }
+header{ padding: 56px 0 28px 0; border-bottom: 1px solid var(--line); }
+.eyebrow{
+  font-family:'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--gold); margin: 0 0 14px 0; display:flex; align-items:center; gap:10px;
+}
+.eyebrow::before{ content:""; width:22px; height:1px; background: var(--gold); display:inline-block; }
+.back-link{
+  font-family:'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--parchment-mute); text-decoration: none; border-bottom: 1px solid rgba(234,227,210,.3);
+}
+.back-link:hover{ color: var(--gold-bright); border-color: var(--gold-bright); }
+h1{
+  font-family:'Fraunces', serif; font-weight: 600; font-size: 46px; line-height: 1.02;
+  margin: 14px 0 14px 0; letter-spacing: -0.01em;
+}
+h1 em{ font-style: italic; font-weight: 500; color: var(--gold-bright); }
+.subline{ font-size: 15px; color: var(--parchment-mute); max-width: 600px; line-height: 1.55; margin: 0; }
+
+.controls{ display:flex; gap: 14px; align-items:center; flex-wrap: wrap; padding: 26px 0 24px 0; }
+.search-box{ flex: 1 1 220px; position: relative; }
+.search-box input{
+  width: 100%; background: var(--ink-1); border: 1px solid var(--line); color: var(--parchment);
+  font-family: 'Work Sans', sans-serif; font-size: 14px; padding: 11px 14px 11px 36px; border-radius: 4px; outline: none;
+}
+.search-box input::placeholder{ color: var(--parchment-mute); }
+.search-box input:focus{ border-color: var(--gold); }
+.search-box svg{ position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.5; width:14px; height:14px; }
+select{
+  background: var(--ink-1); border: 1px solid var(--line); color: var(--parchment);
+  font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; padding: 10px 12px; border-radius: 4px; outline: none; cursor: pointer;
+}
+
+.day-divider{ display:flex; align-items:center; gap: 14px; margin: 36px 0 14px 0; }
+.day-divider:first-child{ margin-top: 0; }
+.day-divider .label{
+  font-family:'Fraunces', serif; font-size: 20px; color: var(--gold-bright); white-space:nowrap;
+}
+.day-divider .rule{ flex:1; height:1px; background: var(--line); }
+
+.slot-list{ display:flex; flex-direction: column; gap: 10px; }
+.slot{
+  background: var(--ink-1); border: 1px solid var(--line); border-radius: 6px;
+  padding: 14px 18px; display:flex; justify-content:space-between; align-items:center; gap: 12px; flex-wrap: wrap;
+  text-decoration: none; color: inherit; transition: border-color .15s ease;
+}
+.slot:hover{ border-color: var(--gold); }
+.slot-store{ font-family:'Fraunces', serif; font-size: 17px; font-weight: 600; }
+.slot-state{ font-family:'IBM Plex Mono', monospace; font-size: 11px; color: var(--water); margin-left: 8px; }
+.slot-time{ font-family:'IBM Plex Mono', monospace; font-size: 13px; color: var(--gold-bright); white-space: nowrap; }
+.slot-note{ font-size: 12px; color: var(--parchment-mute); width: 100%; margin-top: 2px; }
+
+.empty{
+  text-align:center; padding: 60px 20px; color: var(--parchment-mute);
+  font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.6;
+  border: 1px dashed var(--line); border-radius: 6px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back-link" href="./index.html">← Back to Grand Horizon</a>
+    <p class="eyebrow" style="margin-top:18px;">Grand Archive TCG · Malaysia &amp; Singapore</p>
+    <h1>Weekly <em>Locals</em></h1>
+    <p class="subline">Recurring weekly play at participating stores — not tied to any one season.</p>
+  </header>
+
+  <div class="controls">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Search by store name…">
+    </div>
+    <select id="stateFilter"><option value="all">All regions</option></select>
+  </div>
+
+  <div id="content"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script>
+  const CONFIG = window.GA_HORIZON_CONFIG || {};
+  const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Monday-first
+  let ALL_ROWS = [];
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str == null ? '' : String(str);
+    return div.innerHTML;
+  }
+
+  function detailUrl(storeName) {
+    return `./stores/${encodeURIComponent(storeName)}/index.html`;
+  }
+
+  function render(rows) {
+    const content = document.getElementById('content');
+    if (!rows.length) {
+      content.innerHTML = `<div class="empty">No weekly schedules added yet.<br>Check back soon, or see each store's championship page for one-off events.</div>`;
+      return;
+    }
+
+    const groups = new Map();
+    rows.forEach(r => {
+      if (!groups.has(r.day_of_week)) groups.set(r.day_of_week, []);
+      groups.get(r.day_of_week).push(r);
+    });
+
+    const dayNames = { 0: 'Sunday', 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday' };
+
+    content.innerHTML = DAY_ORDER.filter(d => groups.has(d)).map(day => {
+      const slots = groups.get(day).sort((a, b) => (a.start_time || '').localeCompare(b.start_time || ''));
+      return `
+        <div class="day-divider">
+          <span class="label">${dayNames[day]}</span>
+          <span class="rule"></span>
+        </div>
+        <div class="slot-list">
+          ${slots.map(r => `
+            <a class="slot" href="${detailUrl(r.store_name)}">
+              <div>
+                <span class="slot-store">${escapeHtml(r.store_name)}</span>
+                <span class="slot-state">${escapeHtml(r.state)}</span>
+                ${r.notes ? `<div class="slot-note">${escapeHtml(r.notes)}</div>` : ''}
+              </div>
+              <span class="slot-time">${escapeHtml(r.start_time)}${r.end_time ? ' – ' + escapeHtml(r.end_time) : ''}</span>
+            </a>
+          `).join('')}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function applyFilters() {
+    const term = document.getElementById('searchInput').value.trim().toLowerCase();
+    const state = document.getElementById('stateFilter').value;
+    const filtered = ALL_ROWS.filter(r =>
+      (!term || r.store_name.toLowerCase().includes(term)) &&
+      (state === 'all' || r.state === state)
+    );
+    render(filtered);
+  }
+
+  async function init() {
+    if (!CONFIG.supabaseUrl || !window.supabase) {
+      render([]);
+      return;
+    }
+    const supabase = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey, { auth: { persistSession: false } });
+    const { data, error } = await supabase.from('weekly_schedule_summary').select('*');
+
+    ALL_ROWS = (!error && Array.isArray(data)) ? data : [];
+
+    const states = [...new Set(ALL_ROWS.map(r => r.state))].sort();
+    const stateFilter = document.getElementById('stateFilter');
+    stateFilter.innerHTML = '<option value="all">All regions</option>' + states.map(s => `<option value="${s}">${s}</option>`).join('');
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+    stateFilter.addEventListener('change', applyFilters);
+
+    render(ALL_ROWS);
+  }
+
+  init();
+</script>
+</body>
+</html>
