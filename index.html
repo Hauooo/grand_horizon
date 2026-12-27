@@ -4,25 +4,26 @@
 <meta charset="UTF-8">
 <title>Grand Horizon — MY Store Championships</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101220">
+<meta name="description" content="Grand Horizon tracks Grand Archive store championships and regional events across Malaysia and the region.">
+<meta property="og:title" content="Grand Horizon — Grand Archive Events">
+<meta property="og:description" content="Store championships and regionals across Malaysia and the region.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://grand-horizon-five.vercel.app/PRD_Logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Grand Horizon — Grand Archive Events">
+<meta name="twitter:description" content="Store championships and regionals across Malaysia and the region.">
+<meta name="twitter:image" content="https://grand-horizon-five.vercel.app/PRD_Logo.png">
 <link rel="icon" type="image/jpeg" href="./favicon.jpg">
 <link rel="apple-touch-icon" href="./favicon.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="./theme.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
-
-:root{
-  --ink-0: #101220;
-  --ink-1: #1A1D2E;
-  --ink-2: #23273B;
-  --line: #33384f;
-  --parchment: #EAE3D2;
-  --parchment-mute: #8f8b7c;
-  --gold: #C9A24B;
-  --gold-bright: #E4C878;
-  --water: #3A7CA5;
-  --amber: #C97B3A;
-}
 
 *{ box-sizing: border-box; }
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 
 body{
   margin:0;
@@ -46,29 +47,29 @@ body::before{
 
 header{ padding: 56px 0 28px 0; border-bottom: 1px solid var(--line); }
 .season-banner{
-   display:flex; align-items:center; justify-content:space-between; gap:16px;
-   background: linear-gradient(135deg, rgba(58,124,165,0.28), rgba(201,162,75,0.16));
-   border:1px solid rgba(201,162,75,0.55); border-radius:12px; padding:14px 18px; margin:0 0 20px 0;
-   flex-wrap:wrap;
+   display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; align-items:center; gap:14px;
+   background: linear-gradient(135deg, rgba(58,124,165,0.22), rgba(201,162,75,0.13));
+   border:1px solid rgba(201,162,75,0.55); border-radius:12px; padding:14px 16px; margin:0 0 20px 0;
 }
 .season-banner-left{ display:flex; align-items:center; gap:14px; min-width:0; }
-.season-logo{ width:82px; height:82px; border-radius:12px; object-fit:cover; display:block; }
+.season-logo{ width:68px; height:68px; border-radius:12px; object-fit:cover; display:block; }
 .season-badge{
    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
    color: var(--gold-bright); margin:0 0 6px 0;
 }
-.season-status{ font-family:'Fraunces', serif; font-size:26px; line-height:1; margin:0; }
+.season-status{ font-family:'IBM Plex Mono', monospace; font-size:10px; line-height:1.4; margin:5px 0 0; color:var(--parchment-mute); letter-spacing:.1em; text-transform:uppercase; }
+.season-status.archived{ color:var(--amber); }
 .season-guide{
    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase;
    color: var(--parchment); text-decoration:none; border:1px solid rgba(234,227,210,0.32); border-radius:999px;
-   padding:10px 14px; white-space:nowrap;
+   padding:10px 14px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
 }
 .season-guide:hover{ border-color: var(--gold); }
 .season-picker{
-  display:flex; align-items:center; gap:8px; margin-left:auto;
+  display:flex; align-items:center; gap:8px; margin-left:0;
   font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--parchment-mute);
 }
-.season-picker select{ min-width:170px; }
+.season-picker select{ min-width:170px; min-height:44px; }
 .eyebrow{
   font-family:'IBM Plex Mono', monospace;
   font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
@@ -93,10 +94,13 @@ h1 em{ font-style: italic; font-weight: 500; color: var(--gold-bright); }
 }
 
 .controls{
-  display:flex; gap: 14px; align-items:center; flex-wrap: wrap;
-  padding: 26px 0 24px 0;
+  display:flex; gap: 10px; align-items:center; flex-wrap: wrap;
+  padding: 18px 0 16px; position:sticky; top:0; z-index:20;
+  background:linear-gradient(180deg, rgba(16,18,32,.98), rgba(16,18,32,.94));
+  border-bottom:1px solid rgba(51,56,79,.8); backdrop-filter:blur(12px);
 }
-.search-box{ flex: 1 1 220px; position: relative; }
+.search-box{ flex: 1 1 160px; min-width:0; position: relative; }
+.controls > select{width:140px;}
 .search-box input{
   width: 100%;
   background: var(--ink-1);
@@ -104,12 +108,13 @@ h1 em{ font-style: italic; font-weight: 500; color: var(--gold-bright); }
   color: var(--parchment);
   font-family: 'Work Sans', sans-serif;
   font-size: 14px;
-  padding: 11px 14px 11px 36px;
+  padding: 11px 14px 11px 36px; min-height:44px;
   border-radius: 4px;
   outline: none;
 }
 .search-box input::placeholder{ color: var(--parchment-mute); }
 .search-box input:focus{ border-color: var(--gold); }
+.search-box input:focus-visible{outline:2px solid var(--focus);outline-offset:3px;}
 .search-box svg{ position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.5; width:14px; height:14px; }
 
 select{
@@ -118,7 +123,7 @@ select{
   color: var(--parchment);
   font-family: 'IBM Plex Mono', monospace;
   font-size: 12.5px;
-  padding: 10px 12px;
+  padding: 10px 12px; min-height:44px;
   border-radius: 4px;
   outline: none;
   cursor: pointer;
@@ -128,23 +133,32 @@ select:focus{ border-color: var(--gold); }
 .toggle-group{ display:flex; border: 1px solid var(--line); border-radius: 4px; overflow:hidden; }
 .toggle-group button{
   background: var(--ink-1); color: var(--parchment-mute);
-  border:none; font-family:'IBM Plex Mono', monospace; font-size:12px;
-  padding: 10px 14px; cursor:pointer; letter-spacing:.03em; white-space:nowrap;
+  border:none; font-family:'IBM Plex Mono', monospace; font-size:11px;
+  padding: 10px 8px; min-height:44px; cursor:pointer; letter-spacing:.03em; white-space:nowrap;
 }
 .toggle-group button.on{ background: var(--ink-2); color: var(--gold-bright); }
+.filter-status{display:flex;align-items:center;gap:8px;}
+.advanced-filter{position:relative;}
+.advanced-filter summary{display:flex;align-items:center;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:4px;color:var(--parchment);font:500 10px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;list-style:none;white-space:nowrap;}
+.advanced-filter summary::-webkit-details-marker{display:none;}
+.advanced-filter[open] summary{border-color:var(--gold);color:var(--gold-bright);}
+.advanced-filter-option{position:absolute;top:calc(100% + 4px);right:0;z-index:25;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--ink-1);color:var(--parchment);font:11px 'IBM Plex Mono',monospace;white-space:nowrap;cursor:pointer;}
+.advanced-filter-option.on{border-color:var(--gold);background:var(--ink-2);color:var(--gold-bright);}
+.clear-filters{ min-height:44px; padding:10px 14px; border:1px solid var(--line); border-radius:4px; background:transparent; color:var(--parchment); font:500 11px 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.06em; cursor:pointer; }
+.clear-filters:hover{ border-color:var(--gold); color:var(--gold-bright); }
 
 .tally{
   display:flex; margin: 6px 0 34px 0;
   border: 1px solid var(--line); border-radius: 6px; overflow:hidden;
 }
-.tally div{ flex:1; padding: 16px 20px; border-right: 1px solid var(--line); }
-.tally div:last-child{ border-right:none; }
+.tally > div{ flex:1; padding: 16px 20px; border-right: 1px solid var(--line); }
+.tally > div:last-child{ border-right:none; }
 .tally .num{ font-family:'Fraunces', serif; font-size: 26px; color: var(--gold-bright); font-weight: 600; }
 .tally .lbl{ font-family:'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--parchment-mute); margin-top: 4px; }
 
 .month-divider{ display:flex; align-items:center; gap: 14px; margin: 40px 0 16px 0; }
 .month-divider:first-child{ margin-top: 0; }
-.month-divider .label{
+.month-divider .label{ margin:0; font-weight:500;
   font-family:'IBM Plex Mono', monospace; font-size: 12px; letter-spacing:.12em; text-transform:uppercase;
   color: var(--gold); white-space:nowrap;
 }
@@ -168,10 +182,11 @@ select:focus{ border-color: var(--gold); }
    background: linear-gradient(180deg, rgba(34, 24, 46, 0.9), rgba(17, 24, 35, 0.95));
    border-color: rgba(164, 103, 255, 0.7);
 }
-.card.regional .seal{ border-color: #d6adff; color: #e7d5ff; }
+.card.regional .type-label{ border-color:rgba(214,173,255,.7); color:#e7d5ff; background:rgba(164,103,255,.12); }
 .card.regional .state-tag{ color: #bca7ff; }
 .card.regional .meta-row{ border-top-color: rgba(214,173,255,0.45); }
 .card.regional .date{ color: #f2d6ff; }
+.card.regional .date-month{ color:#d7b9ff; }
 .card.regional .event-link{ color: #d7b9ff; }
 .card.regional .map-link{ color: #d2c8ff; }
 .card:hover{ border-color: var(--gold); transform: translateY(-2px); }
@@ -202,14 +217,13 @@ select:focus{ border-color: var(--gold); }
 .detail-link:hover{ color: var(--parchment); border-color: rgba(234,227,210,.75); }
 @keyframes rise{ to{ opacity:1; transform: translateY(0); } }
 
-.card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap: 10px; margin-bottom: 10px; }
-.seal{
-  width: 38px; height: 38px; border-radius: 50%; flex-shrink:0;
-  border: 1.5px solid var(--gold);
-  display:flex; align-items:center; justify-content:center;
-  font-family:'IBM Plex Mono', monospace; font-size: 12px; color: var(--gold);
-}
-.seal.tbd{ border-color: var(--amber); color: var(--amber); font-size: 9px; }
+.card-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+.type-label{ display:inline-flex; align-items:center; min-height:25px; padding:4px 8px; border:1px solid rgba(201,162,75,.55); border-radius:3px; color:var(--gold-bright); background:rgba(201,162,75,.08); font:500 9px 'IBM Plex Mono',monospace; letter-spacing:.07em; text-transform:uppercase; }
+.date-block{ display:flex; align-items:baseline; gap:8px; margin:0 0 12px; color:var(--gold-bright); }
+.date-day{ font:600 34px/.95 'Fraunces',serif; letter-spacing:-.04em; }
+.date-month{ font:500 12px 'IBM Plex Mono',monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--parchment); }
+.date-block.tbd{ color:var(--amber); }
+.date-block.tbd .date-day{ font-size:26px; }
 
 .unverified-flag{
   font-family:'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: .06em; text-transform: uppercase;
@@ -218,10 +232,10 @@ select:focus{ border-color: var(--gold); }
 }
 
 .store{ font-family:'Fraunces', serif; font-size: 19px; font-weight: 600; margin: 0; line-height:1.2; }
-.address{ font-size: 12px; color: var(--parchment-mute); margin-top: 6px; line-height:1.4; }
+.address{ font-size: 12px; color: var(--parchment-mute); margin-top: 6px; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.9em; }
 .state-tag{
   display:inline-block; font-size: 10.5px; font-family:'IBM Plex Mono', monospace;
-  color: var(--water); margin-top: 8px; letter-spacing:.03em;
+  color: #79b4d8; margin-top: 8px; letter-spacing:.03em;
 }
 
 .meta-row{
@@ -232,12 +246,21 @@ select:focus{ border-color: var(--gold); }
 }
 .meta-row .date{ color: var(--gold-bright); }
 .meta-row .date.tbd{ color: var(--amber); }
+.card-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;}
+.card-actions a{margin-top:0;}
 
 .empty{
-  text-align:center; padding: 60px 20px; color: var(--parchment-mute);
-  font-family: 'IBM Plex Mono', monospace; font-size: 13px;
-  border: 1px dashed var(--line); border-radius: 6px;
+  text-align:center; padding:48px 20px; color:var(--parchment-mute);
+  font-family:'Work Sans',sans-serif; font-size:14px;
+  border:1px dashed var(--line); border-radius:6px; background:rgba(26,29,46,.55);
 }
+.empty strong{display:block;color:var(--parchment);font:600 22px 'Fraunces',serif;margin-bottom:8px;}
+.empty button{margin-top:16px;}
+.offline-note{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:10px 12px;border:1px solid rgba(201,123,58,.5);border-radius:4px;background:rgba(201,123,58,.09);color:#f0c29b;font:11px 'IBM Plex Mono',monospace;}
+.skeleton-card{height:220px;border:1px solid var(--line);border-radius:3px;background:linear-gradient(90deg,var(--ink-1) 25%,#272b40 45%,var(--ink-1) 65%);background-size:220% 100%;animation:shimmer 1.3s linear infinite;}
+@keyframes shimmer{to{background-position:-220% 0;}}
+.results-count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--parchment-mute);}
+.filter-result{flex:0 0 100%;text-align:right;padding:2px 2px 0;}
 
 footer{
   margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line);
@@ -245,12 +268,44 @@ footer{
   display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
 }
 
-@media (max-width: 640px){
-  h1{ font-size: 34px; }
-  .wrap{ padding: 0 18px; }
-  .tally{ flex-wrap:wrap; }
-  .tally div{ flex: 1 1 45%; border-bottom: 1px solid var(--line); }
+@media (max-width: 760px){
+  .season-banner{grid-template-columns:1fr;align-items:stretch;padding:12px;gap:10px;}
+  .season-banner-left{gap:12px;}
+  .season-logo{width:56px;height:56px;}
+  .season-badge{font-size:10px;line-height:1.4;}
+  .season-picker{display:flex;flex-direction:column;align-items:stretch;gap:5px;}
+  .season-picker select{width:100%;}
+  .season-guide{width:100%;}
+  .controls{top:0;gap:8px;padding:12px 0;background:rgba(16,18,32,.97);}
+  .search-box{flex:1 1 100%;}
+  .controls > select{flex:1 1 calc(50% - 4px);min-width:0;}
+  .filter-status{width:100%;}
+  .filter-status .toggle-group{width:auto;flex:1 1 200px;min-width:0;}
+  .advanced-filter-option{right:0;max-width:80vw;white-space:normal;}
+  .toggle-group button{flex:1 1 0;white-space:normal;line-height:1.25;padding:9px 7px;font-size:10px;}
+  .clear-filters{width:100%;}
+  .filter-result{padding-right:2px;}
+  .grid{grid-template-columns:1fr;}
+  .tally{margin-bottom:24px;}
+  .tally > div{padding:12px 14px;}
 }
+@media (max-width: 640px){
+  h1{font-size:34px;}
+  .wrap{padding:0 16px;}
+  header{padding:28px 0 22px;}
+  .subline{font-size:14px;}
+  .month-divider{gap:9px;margin:30px 0 12px;}
+  .month-divider .label{ margin:0; font-weight:500;font-size:10px;letter-spacing:.08em;}
+  .month-divider .count{font-size:10px;}
+  .card{padding:16px 16px 14px;}
+  .tally{flex-wrap:wrap;}
+  .tally > div{flex:1 1 calc(50% - 1px);border-bottom:1px solid var(--line);}
+  .tally > div:nth-child(2){border-right:none;}
+  .tally > div:last-child{flex-basis:100%;border-right:none;border-bottom:none;}
+}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
+
 </style>
 </head>
 <body>
@@ -262,7 +317,7 @@ footer{
         <img class="season-logo" id="seasonLogo" src="PRD_Logo.png" alt="Season logo" />
         <div>
           <div class="season-badge" id="seasonBadge">PRD Season</div>
-          <p class="season-status" id="seasonStatus">Season active</p>
+          <p class="season-status" id="seasonStatus">Active season</p>
         </div>
       </div>
       <a class="season-guide" id="seasonGuide" href="https://storage.googleapis.com/omnidex/seasons/PRD%20Season%20Guide.pdf" target="_blank" rel="noopener noreferrer">PRD Season Guide</a>
@@ -276,27 +331,38 @@ footer{
     <p class="subline">Store championships and regionals across Malaysia and the region — locations cross-checked against Google Places.</p>
   </header>
 
-  <div class="controls">
+  <div class="controls" role="search" aria-label="Search and filter events">
     <div class="search-box">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" id="searchInput" placeholder="Search by store name…">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <label class="sr-only" for="searchInput">Search events by store name</label>
+      <input type="search" id="searchInput" placeholder="Search by store name…">
     </div>
-    <select id="stateFilter"></select>
-    <select id="countryFilter"></select>
-    <div class="toggle-group" id="statusToggle">
-      <button data-mode="all" class="on">All events</button>
-      <button data-mode="tbd">Date TBD</button>
-      <button data-mode="unverified">Needs address</button>
+    <label class="sr-only" for="stateFilter">Filter by state or region</label>
+    <select id="stateFilter" aria-label="Filter by state or region"></select>
+    <label class="sr-only" for="countryFilter">Filter by country</label>
+    <select id="countryFilter" aria-label="Filter by country"></select>
+    <div class="filter-status" id="statusToggle">
+      <div class="toggle-group">
+        <button data-mode="all" class="on" aria-pressed="true">All events</button>
+        <button data-mode="tbd" aria-pressed="false">Date to be announced</button>
+      </div>
+      <details class="advanced-filter">
+        <summary>More filters</summary>
+        <button type="button" class="advanced-filter-option" data-mode="unverified" aria-pressed="false">Venue details unconfirmed</button>
+      </details>
     </div>
+    <button type="button" class="clear-filters" id="clearFilters">Clear filters</button>
+    <span id="countLabel" class="results-count filter-result" aria-live="polite" aria-atomic="true">0 of 0 events</span>
   </div>
 
-  <div class="tally" id="tally"></div>
-
-  <div id="content"></div>
+  <main id="mainContent">
+    <div class="tally" id="tally"></div>
+    <div id="offlineNotice" class="offline-note" role="status" hidden>Showing offline data. Live event updates are temporarily unavailable.</div>
+    <div id="content"></div>
+  </main>
 
   <footer>
     <span>Grand Horizon — MY Store Championships</span>
-    <span id="countLabel">0 visible</span>
     <span>Grand Archive TCG and their logos are trademarks of Weebs of the Shore LLC.</span>
   </footer>
 
@@ -305,13 +371,14 @@ footer{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script>
-  const CONFIG = window.GA_HORIZON_CONFIG || {};
+  let CONFIG = window.GA_HORIZON_CONFIG || {};
   const DEFAULT_EVENTS = CONFIG.fallbackEvents || [];
   let selectedSeason = null;
   let seasons = [];
   const FMT = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const monthNames = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
   let currentEvents = [];
+  let usingOfflineData = false;
 
   function escapeHtml(value) {
     const div = document.createElement('div');
@@ -331,6 +398,7 @@ footer{
         ...(window.GA_HORIZON_CONFIG || {}),
         ...runtimeConfig,
       };
+      CONFIG = window.GA_HORIZON_CONFIG;
     } catch (error) {
       console.warn('Runtime config unavailable; using local fallback settings.', error);
     }
@@ -339,8 +407,10 @@ footer{
   function getDetailUrl(storeName, type) {
     if (!storeName) return '';
     const base = type === 'regional' ? './regionals/' : './stores/';
-    const seasonParam = selectedSeason?.slug ? `?season=${encodeURIComponent(selectedSeason.slug)}` : '';
-    return `${base}${encodeURIComponent(storeName)}/index.html${seasonParam}`;
+    const params = new URLSearchParams(window.location.search);
+    if (selectedSeason?.slug) params.set('season', selectedSeason.slug);
+    else params.delete('season');
+    return `${base}${encodeURIComponent(storeName)}/index.html${params.toString() ? `?${params.toString()}` : ''}`;
   }
 
   function normalizeEvent(event) {
@@ -355,7 +425,6 @@ footer{
       rawDate: event.date || null,
       address: event.address || 'Location to be confirmed',
       state: event.state || 'TBC',
-      country: event.country || 'Malaysia',
       country: event.country || 'Malaysia',
       verified: !!event.verified,
       type: type,
@@ -388,7 +457,13 @@ footer{
 
   function getSupabaseClient() {
     if (!CONFIG.useSupabase || !CONFIG.supabaseUrl || CONFIG.supabaseUrl.includes('YOUR_PROJECT') || !window.supabase) return null;
-    return window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey, { auth: { persistSession: false } });
+    try {
+      return window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey, { auth: { persistSession: false } });
+    } catch (error) {
+      console.error('Supabase client initialization failed:', error);
+      usingOfflineData = true;
+      return null;
+    }
   }
 
   function newestActiveSeason(items) {
@@ -398,31 +473,30 @@ footer{
   }
 
   async function loadSeasons() {
+    const fallbackSeason = () => [{
+      slug: CONFIG.seasonSlug || 'prd-2026',
+      name: 'PRD Season 2026',
+      status: 'active',
+      guide_url: 'https://storage.googleapis.com/omnidex/seasons/PRD%20Season%20Guide.pdf',
+      logo_url: 'PRD_Logo.png'
+    }];
     const supabase = getSupabaseClient();
     if (!supabase) {
-      return [{
-        slug: CONFIG.seasonSlug || 'prd-2026',
-        name: 'PRD Season 2026',
-        status: 'active',
-        guide_url: 'https://storage.googleapis.com/omnidex/seasons/PRD%20Season%20Guide.pdf',
-        logo_url: 'PRD_Logo.png'
-      }];
+      usingOfflineData = true;
+      return fallbackSeason();
     }
-    const { data, error } = await supabase
-      .from('seasons')
-      .select('slug,name,start_date,end_date,status,guide_url,logo_url')
-      .order('start_date', { ascending: false });
-    if (error) {
+    try {
+      const { data, error } = await supabase
+        .from('seasons')
+        .select('slug,name,start_date,end_date,status,guide_url,logo_url')
+        .order('start_date', { ascending: false });
+      if (error) throw error;
+      return Array.isArray(data) ? data : fallbackSeason();
+    } catch (error) {
       console.error('Supabase season load failed:', error);
-      return [{
-        slug: CONFIG.seasonSlug || 'prd-2026',
-        name: 'PRD Season 2026',
-        status: 'active',
-        guide_url: 'https://storage.googleapis.com/omnidex/seasons/PRD%20Season%20Guide.pdf',
-        logo_url: 'PRD_Logo.png'
-      }];
+      usingOfflineData = true;
+      return fallbackSeason();
     }
-    return Array.isArray(data) ? data : [];
   }
 
   function chooseSeason(items) {
@@ -441,8 +515,19 @@ footer{
     if (!selectedSeason) return;
 
     badge.textContent = selectedSeason.name || selectedSeason.slug;
-    status.textContent = `${selectedSeason.status || 'unknown'} season`;
+    const isArchived = String(selectedSeason.status || '').toLowerCase() === 'archived';
+    status.textContent = isArchived ? 'Archived season' : `${selectedSeason.status || 'unknown'} season`;
+    status.classList.toggle('archived', isArchived);
     if (selectedSeason.logo_url) {
+      const localLogo = selectedSeason.slug === 'prd-2026' ? './PRD_Logo.png' : selectedSeason.slug === 'cbl-2026-2027' ? './CBL_Logo.png' : './favicon.jpg';
+      logo.onerror = () => {
+        logo.onerror = null;
+        logo.src = localLogo;
+      };
+      const ogImage = document.querySelector('meta[property="og:image"]');
+      const twitterImage = document.querySelector('meta[name="twitter:image"]');
+      if (ogImage) ogImage.content = new URL(selectedSeason.logo_url, window.location.href).href;
+      if (twitterImage) twitterImage.content = new URL(selectedSeason.logo_url, window.location.href).href;
       logo.src = selectedSeason.logo_url;
       logo.alt = `${selectedSeason.name || selectedSeason.slug} logo`;
       logo.hidden = false;
@@ -475,7 +560,7 @@ footer{
   }
 
   function getMonthKey(event) {
-    if (event.isTBD || !event.rawDate) return 'Date TBD';
+    if (event.isTBD || !event.rawDate) return 'Dates to be announced';
     return monthNames.format(new Date(event.rawDate + 'T00:00:00'));
   }
 
@@ -483,25 +568,30 @@ footer{
     const shouldUseSupabase = !!CONFIG.useSupabase && !!CONFIG.supabaseUrl && !CONFIG.supabaseUrl.includes('YOUR_PROJECT');
 
     if (!shouldUseSupabase || !window.supabase) {
+      usingOfflineData = true;
       return (DEFAULT_EVENTS || []).map(normalizeEvent);
     }
 
-    const supabase = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey, {
-      auth: { persistSession: false }
-    });
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      usingOfflineData = true;
+      return (DEFAULT_EVENTS || []).map(normalizeEvent);
+    }
 
-    const { data, error } = await supabase
-      .from('season_event_summary')
-      .select('*')
-      .eq('season_slug', selectedSeason?.slug || CONFIG.seasonSlug || 'prd-2026')
-      .order('date', { ascending: true, nullsFirst: true });
-
-    if (error) {
+    try {
+      const { data, error } = await supabase
+        .from('season_event_summary')
+        .select('*')
+        .eq('season_slug', selectedSeason?.slug || CONFIG.seasonSlug || 'prd-2026')
+        .order('date', { ascending: true, nullsFirst: true });
+      if (error) throw error;
+      usingOfflineData = !Array.isArray(data);
+      return Array.isArray(data) ? data.map(mapRowToEvent) : (DEFAULT_EVENTS || []).map(normalizeEvent);
+    } catch (error) {
       console.error('Supabase event load failed:', error);
+      usingOfflineData = true;
       return (DEFAULT_EVENTS || []).map(normalizeEvent);
     }
-
-    return Array.isArray(data) ? data.map(mapRowToEvent) : (DEFAULT_EVENTS || []).map(normalizeEvent);
   }
 
   function normalizeState(value) {
@@ -511,24 +601,22 @@ footer{
   function renderTally(events) {
     const all = events.length;
     const tbd = events.filter(e => e.isTBD || e.date === 'TBD').length;
-    const unverified = events.filter(e => !e.verified).length;
-
+    const venuePending = events.filter(e => !e.verified).length;
     document.getElementById('tally').innerHTML = `
-      <div><div class="num">${all}</div><div class="lbl">Events</div></div>
-      <div><div class="num">${tbd}</div><div class="lbl">Date TBD</div></div>
-      <div><div class="num">${unverified}</div><div class="lbl">Needs address</div></div>
+      <div><div class="num">${all}</div><div class="lbl">Events in season</div></div>
+      <div><div class="num">${tbd}</div><div class="lbl">Dates to be announced</div></div>
+      <div><div class="num">${venuePending}</div><div class="lbl">Venue details pending</div></div>
     `;
+    document.getElementById('offlineNotice').hidden = !usingOfflineData;
   }
 
   function renderEvents(events) {
     const content = document.getElementById('content');
     const monthGroups = new Map();
-
     if (!events.length) {
-      content.innerHTML = '<div class="empty">No matching events.</div>';
+      content.innerHTML = `<div class="empty"><strong>No events found</strong>Try changing your search or filters to see more events.<br><button type="button" class="clear-filters" data-reset-filters>Reset filters</button></div>`;
       return;
     }
-
     [...events].sort((a, b) => {
       const aKey = a.isTBD || !a.rawDate ? Number.MAX_SAFE_INTEGER : new Date(a.rawDate + 'T00:00:00').getTime();
       const bKey = b.isTBD || !b.rawDate ? Number.MAX_SAFE_INTEGER : new Date(b.rawDate + 'T00:00:00').getTime();
@@ -538,33 +626,28 @@ footer{
       if (!monthGroups.has(month)) monthGroups.set(month, []);
       monthGroups.get(month).push(event);
     });
-
     content.innerHTML = [...monthGroups.entries()].map(([month, monthEvents]) => `
-      <div class="month-divider">
-        <div class="label">${month}</div>
-        <div class="rule"></div>
-        <div class="count">${monthEvents.length} event${monthEvents.length > 1 ? 's' : ''}</div>
-      </div>
-      <div class="grid">
-        ${monthEvents.map(event => `
-          <article class="card ${event.type === 'regional' ? 'regional' : ''}">
-            <div class="card-top">
-              <div class="seal ${event.isTBD ? 'tbd' : ''}">${event.type === 'regional' ? 'R' : 'S'}</div>
-              ${!event.verified ? '<span class="unverified-flag">Needs address</span>' : ''}
-            </div>
-            <h2 class="store">${event.store}</h2>
-            <div class="address">${event.address}</div>
-            <div class="state-tag">${event.country || 'Malaysia'} · ${event.state || 'TBC'}</div>
-            <div class="meta-row">
-              <span class="date ${event.isTBD ? 'tbd' : ''}">${formatDateForCard(event)}</span>
-              <span>${event.type === 'regional' ? 'Regional' : 'Store Championship'}</span>
-            </div>
-            ${event.detailUrl ? `<a class="detail-link" href="${event.detailUrl}">View details</a>` : ''}
-            <a class="map-link" href="${event.mapsUrl}" target="_blank" rel="noopener noreferrer">Open in Maps</a>
-          </article>
-        `).join('')}
-      </div>
-    `).join('');
+      <section class="month-group" aria-label="${escapeHtml(month)} events">
+        <div class="month-divider"><h2 class="label">${escapeHtml(month)}</h2><div class="rule"></div><div class="count">${monthEvents.length} event${monthEvents.length > 1 ? 's' : ''}</div></div>
+        <div class="grid">
+          ${monthEvents.map(event => {
+            const date = event.rawDate && !event.isTBD ? new Date(event.rawDate + 'T00:00:00') : null;
+            const day = date ? String(date.getDate()).padStart(2, '0') : 'TBD';
+            const monthLabel = date ? new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(date) : 'DATE';
+            const region = event.country && event.country !== 'Malaysia' ? `${event.country} · ` : '';
+            const typeLabel = event.type === 'regional' ? 'Regional Championship' : 'Store Championship';
+            return `
+              <article class="card ${event.type === 'regional' ? 'regional' : ''}">
+                <div class="card-top"><span class="type-label">${typeLabel}</span>${!event.verified ? '<span class="unverified-flag">Venue unconfirmed</span>' : ''}</div>
+                <div class="date-block ${event.isTBD ? 'tbd' : ''}" aria-label="${date ? escapeHtml(FMT.format(date)) : 'Date to be announced'}"><span class="date-day">${day}</span><span class="date-month">${monthLabel}</span></div>
+                <h3 class="store">${escapeHtml(event.store)}</h3>
+                <div class="address" title="${escapeHtml(event.address)}">${escapeHtml(event.address)}</div>
+                <div class="state-tag">${escapeHtml(region + (event.state || 'Region to be confirmed'))}</div>
+                <div class="card-actions">${event.store ? `<a class="detail-link" href="${getDetailUrl(event.store, event.type)}">View details</a>` : ''}<a class="map-link" href="${escapeHtml(event.mapsUrl)}" target="_blank" rel="noopener noreferrer">Directions ↗</a></div>
+              </article>`;
+          }).join('')}
+        </div>
+      </section>`).join('');
   }
 
   const searchInput = document.getElementById('searchInput');
@@ -572,6 +655,21 @@ footer{
   const countryFilter = document.getElementById('countryFilter');
   const statusToggle = document.getElementById('statusToggle');
   const countLabel = document.getElementById('countLabel');
+  const clearFilters = document.getElementById('clearFilters');
+
+  function resetFilters() {
+    searchInput.value = ''; stateFilter.value = 'all'; countryFilter.value = 'all';
+    statusToggle.querySelectorAll('button').forEach(btn => { btn.classList.toggle('on', btn.dataset.mode === 'all'); btn.setAttribute('aria-pressed', String(btn.dataset.mode === 'all')); });
+    statusToggle.querySelector('.advanced-filter').open = false;
+    applyFilters(currentEvents);
+  }
+
+  function syncFilterParams() {
+    const url = new URL(window.location.href);
+    const values = { q: searchInput.value.trim(), state: stateFilter.value, country: countryFilter.value, mode: document.querySelector('#statusToggle button.on')?.dataset.mode || 'all' };
+    Object.entries(values).forEach(([key, value]) => { if (!value || value === 'all') url.searchParams.delete(key); else url.searchParams.set(key, value); });
+    window.history.replaceState({}, '', url);
+  }
 
   function refreshStates(events) {
     const states = [...new Set(events.map(event => normalizeState(event.state)))].sort();
@@ -612,11 +710,10 @@ footer{
       return matchesSearch && matchesState && matchesCountry && matchesMode && isVisible;
     });
 
-    renderTally(filtered);
+    syncFilterParams();
+    renderTally(events);
     renderEvents(filtered);
-    if (countLabel) {
-      countLabel.textContent = `${filtered.length} visible`;
-    }
+    if (countLabel) countLabel.textContent = `${filtered.length} of ${events.length} events`;
   }
 
   async function init() {
@@ -642,30 +739,37 @@ footer{
       currentEvents = await loadEvents();
       refreshStates(currentEvents);
       refreshCountries(currentEvents);
-      applyFilters(currentEvents);
-      searchInput.value = '';
-      stateFilter.value = 'all';
-      countryFilter.value = 'all';
+      resetFilters();
     });
 
     currentEvents = await loadEvents();
 
     refreshStates(currentEvents);
     refreshCountries(currentEvents);
+    const params = new URLSearchParams(window.location.search);
+    searchInput.value = params.get('q') || '';
+    if ([...stateFilter.options].some(option => option.value === params.get('state'))) stateFilter.value = params.get('state') || 'all';
+    if ([...countryFilter.options].some(option => option.value === params.get('country'))) countryFilter.value = params.get('country') || 'all';
+    const initialMode = params.get('mode') || 'all';
+    statusToggle.querySelectorAll('button').forEach(btn => { btn.classList.toggle('on', btn.dataset.mode === initialMode); btn.setAttribute('aria-pressed', String(btn.dataset.mode === initialMode)); });
+    statusToggle.querySelector('.advanced-filter').open = initialMode === 'unverified';
     applyFilters(currentEvents);
 
+    clearFilters.addEventListener('click', resetFilters);
+    document.getElementById('content').addEventListener('click', event => { if (event.target.closest('[data-reset-filters]')) resetFilters(); });
     searchInput.addEventListener('input', () => applyFilters(currentEvents));
     stateFilter.addEventListener('change', () => applyFilters(currentEvents));
     countryFilter.addEventListener('change', () => applyFilters(currentEvents));
     statusToggle.addEventListener('click', (event) => {
       const button = event.target.closest('button');
       if (!button) return;
-      statusToggle.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', btn === button));
+      statusToggle.querySelectorAll('button').forEach(btn => { btn.classList.toggle('on', btn === button); btn.setAttribute('aria-pressed', String(btn === button)); });
       applyFilters(currentEvents);
     });
   }
 
-  init();
+  document.getElementById('content').innerHTML = '<div class="grid" aria-label="Loading events">' + Array.from({length:6}, () => '<div class="skeleton-card" aria-hidden="true"></div>').join('') + '</div>';
+  init().catch(error => { console.error('GA Horizon failed to initialise:', error); document.getElementById('content').innerHTML = '<div class="empty"><strong>We could not load events</strong>Please refresh in a moment. Your filters have been kept.</div>'; });
 </script>
 </body>
 </html>
