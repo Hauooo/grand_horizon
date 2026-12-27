@@ -1,6 +1,7 @@
 (function () {
-  const SLUG = window.GA_STORE_SLUG;
-  const EVENT_TYPE = window.GA_EVENT_TYPE || 'store_championship';
+  const rendererScript = document.currentScript;
+  const SLUG = rendererScript?.dataset.storeSlug;
+  const EVENT_TYPE = rendererScript?.dataset.eventType || 'store_championship';
   const app = document.getElementById('app');
   const FMT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
 
@@ -8,6 +9,30 @@
     const div = document.createElement('div');
     div.textContent = str == null ? '' : String(str);
     return div.innerHTML;
+  }
+
+  function safeHttpsUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return '';
+    try {
+      const url = new URL(value.trim(), window.location.href);
+      return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function safeAssetUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return '';
+    const raw = value.trim();
+    const externalUrl = safeHttpsUrl(raw);
+    if (externalUrl) return externalUrl;
+    if (/^[a-z][a-z\d+.-]*:/i.test(raw) || raw.startsWith('//')) return '';
+    try {
+      const url = new URL(raw, window.location.href);
+      return url.origin === window.location.origin ? url.href : '';
+    } catch {
+      return '';
+    }
   }
 
   function renderError(message) {
@@ -46,7 +71,8 @@
 
   function render(row, weeklyRows) {
     const dateStr = formatDate(row);
-    const hasPoster = !!row.poster_url;
+    const posterUrl = safeAssetUrl(row.poster_url);
+    const hasPoster = !!posterUrl;
 
     document.title = `${row.store_name} | Store Championship`;
 
@@ -61,12 +87,14 @@
     if (row.entry_fee) metaLines.push(`<div><strong>Entry:</strong> ${escapeHtml(row.entry_fee)}</div>`);
 
     const ctas = [];
-    if (row.registration_url) {
-      ctas.push(`<a class="cta primary" href="${escapeHtml(row.registration_url)}" target="_blank" rel="noopener noreferrer">Register today</a>`);
+    const registrationUrl = safeHttpsUrl(row.registration_url);
+    const mapsUrl = safeHttpsUrl(row.google_maps_url);
+    if (registrationUrl) {
+      ctas.push(`<a class="cta primary" href="${escapeHtml(registrationUrl)}" target="_blank" rel="noopener noreferrer">Register today</a>`);
     } else {
       ctas.push(`<span class="cta primary disabled">Registration opening soon</span>`);
     }
-    ctas.push(`<a class="cta secondary" href="${escapeHtml(row.google_maps_url)}" target="_blank" rel="noopener noreferrer">Get directions</a>`);
+    if (mapsUrl) ctas.push(`<a class="cta secondary" href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer">Get directions</a>`);
     ctas.push(`<a class="cta secondary" href="../../index.html">Back to list</a>`);
 
     app.innerHTML = `
@@ -81,7 +109,7 @@
 
         <div class="content">
           <div class="hero ${hasPoster ? '' : 'no-poster'}">
-            ${hasPoster ? `<img class="poster" src="${escapeHtml(row.poster_url)}" alt="${escapeHtml(row.store_name)} store championship poster" />` : ''}
+            ${hasPoster ? `<img class="poster" src="${escapeHtml(posterUrl)}" alt="${escapeHtml(row.store_name)} store championship poster" />` : ''}
             <div class="info">
               <span class="pill ${row.date_tbd ? 'tbd' : ''}">${escapeHtml(row.country || 'Malaysia')} · ${escapeHtml(row.state)}</span>
               <h1>${escapeHtml(row.store_name)}</h1>

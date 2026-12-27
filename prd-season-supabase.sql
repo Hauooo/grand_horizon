@@ -201,7 +201,9 @@ on conflict (season_id, store_id, title) do update set
 
 drop view if exists season_event_summary;
 
-create view season_event_summary as
+create view season_event_summary
+with (security_invoker = true)
+as
 select
   e.id,
   s.slug as season_slug,
@@ -223,6 +225,10 @@ select
 from events e
 join seasons s on s.id = e.season_id
 join stores st on st.id = e.store_id
-left join venues v on v.id = e.venue_id;
+left join venues v on v.id = e.venue_id
+where e.visibility = 'visible'
+  and e.is_active is true
+  and coalesce((to_jsonb(st) ->> 'is_active')::boolean, true) is true
+  and (e.venue_id is null or (v.id is not null and v.is_active is true));
 
 select 'PRD season data ready' as status;

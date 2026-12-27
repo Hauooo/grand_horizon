@@ -2,7 +2,9 @@
 -- so detail-link routing doesn't have to guess "regional" from the title text.
 drop view if exists season_event_summary;
 
-create view season_event_summary as
+create view season_event_summary
+with (security_invoker = true)
+as
 select
   e.id,
   s.slug as season_slug,
@@ -25,14 +27,20 @@ select
 from events e
 join seasons s on s.id = e.season_id
 join stores st on st.id = e.store_id
-left join venues v on v.id = e.venue_id;
+left join venues v on v.id = e.venue_id
+where e.visibility = 'visible'
+  and e.is_active is true
+  and coalesce((to_jsonb(st) ->> 'is_active')::boolean, true) is true
+  and (e.venue_id is null or (v.id is not null and v.is_active is true));
 
 -- 1. Fix: store_detail_summary needs event_type so the frontend can distinguish
 -- a store's own championship from a regional they're hosting (a store can have both
 -- in the same season — Weatherlight and Vincent's Card Colosseum both do now).
 drop view if exists store_detail_summary;
 
-create view store_detail_summary as
+create view store_detail_summary
+with (security_invoker = true)
+as
 select
   e.id,
   st.name as store_name,
@@ -60,7 +68,11 @@ from events e
 join seasons s on s.id = e.season_id
 join stores st on st.id = e.store_id
 left join venues v on v.id = e.venue_id
-where e.event_type in ('store_championship', 'regional');
+where e.event_type in ('store_championship', 'regional')
+  and e.visibility = 'visible'
+  and e.is_active is true
+  and coalesce((to_jsonb(st) ->> 'is_active')::boolean, true) is true
+  and (e.venue_id is null or (v.id is not null and v.is_active is true));
 
 -- 2. Correct the KL Regional venue address with the fuller detail from the official poster
 -- (adds the Maju Junction / Maju Tower landmark, keeps the more precise Chow Kit / WP detail).

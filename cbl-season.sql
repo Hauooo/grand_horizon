@@ -2,11 +2,12 @@
 -- Idempotent season, store, venue, and event seed.
 
 alter table seasons enable row level security;
+drop policy if exists seasons_public_read on seasons;
 drop policy if exists seasons_select_public on seasons;
-create policy seasons_select_public on seasons
+create policy seasons_public_read on seasons
   for select
   to anon, authenticated
-  using (true);
+  using (slug <> '' and status <> '');
 
 insert into seasons (slug,name,start_date,end_date,status,guide_url,logo_url) values ('cbl-2026-2027','.asphodel/cantabile','2026-12-13','2027-04-03','active','https://omni.gatcg.com/seasons?id=9','/CBL_Logo.png') on conflict (slug) do update set name=excluded.name,start_date=excluded.start_date,end_date=excluded.end_date,status=excluded.status,guide_url=excluded.guide_url,logo_url=coalesce(excluded.logo_url,seasons.logo_url);
 
@@ -153,6 +154,27 @@ insert into events (season_id,store_id,venue_id,event_type,title,date,date_tbd,s
 insert into events (season_id,store_id,venue_id,event_type,title,date,date_tbd,status,visibility,notes,maps_url,prize_structure,highlights,is_active) values ((select id from seasons where slug='cbl-2026-2027'),(select id from stores where slug='metagame-thailand'),(select id from venues where store_id=(select id from stores where slug='metagame-thailand') and name='The Hub Rangsit, 99 Phahonyothin Rd, Khu Khot, Lam Luk Ka District, Pathum Thani 12130'),'regional','Metagame Thailand Regional Championship','2027-03-20',false,'scheduled','visible','CBL season regional championship','https://www.google.com/maps/search/?api=1&query=The+Hub+Rangsit%2C+99+Phahonyothin+Rd%2C+Khu+Khot%2C+Lam+Luk+Ka+District%2C+Pathum+Thani+12130','Swiss-style. Top 4/8/16/32 (depending on attendance) earn a Nationals Qualifier card (new Grand Crusader''s Ring, Casella art), worth 3 Nationals Qualifier Points toward the 2027 Nationals. Only the first unique copy is redeemable.','Entry prizing: Event Packs, Booster Packs, exclusive Regional binder (in-person only), CBL Sapphire pack. NQ earners get a Finalist playmat (First Mistake art); 1st place gets a Champion playmat (Deploy the Future art).',true) on conflict (season_id,store_id,title) do update set venue_id=excluded.venue_id,event_type=excluded.event_type,date=excluded.date,date_tbd=excluded.date_tbd,status=excluded.status,visibility=excluded.visibility,notes=excluded.notes,maps_url=excluded.maps_url,prize_structure=excluded.prize_structure,highlights=excluded.highlights,is_active=excluded.is_active,updated_at=now();
 
 drop view if exists season_event_summary;
-create view season_event_summary as select e.id,s.slug as season_slug,s.name as season_name,st.name as store_name,e.event_type,e.title,e.date,e.date_tbd,e.status,e.visibility,coalesce(v.address,'Location to be confirmed') as address,coalesce(v.state,st.region,'TBC') as state,coalesce(v.country,st.country,'Malaysia') as country,e.maps_url as google_maps_url,case when e.event_type='regional' then false when v.is_verified is not null then v.is_verified else true end as is_verified from events e join seasons s on s.id=e.season_id join stores st on st.id=e.store_id left join venues v on v.id=e.venue_id;
+create view season_event_summary
+with (security_invoker = true)
+as
+select e.id,s.slug as season_slug,s.name as season_name,st.name as store_name,e.event_type,e.title,e.date,e.date_tbd,e.status,e.visibility,coalesce(v.address,'Location to be confirmed') as address,coalesce(v.state,st.region,'TBC') as state,coalesce(v.country,st.country,'Malaysia') as country,e.maps_url as google_maps_url,case when e.event_type='regional' then false when v.is_verified is not null then v.is_verified else true end as is_verified
+from events e
+join seasons s on s.id=e.season_id
+join stores st on st.id=e.store_id
+left join venues v on v.id=e.venue_id
+where e.visibility='visible' and e.is_active is true
+  and coalesce((to_jsonb(st)->>'is_active')::boolean,true) is true
+  and (e.venue_id is null or (v.id is not null and v.is_active is true));
 drop view if exists store_detail_summary;
-create view store_detail_summary as select e.id,st.name as store_name,st.slug as store_slug,s.slug as season_slug,s.name as season_name,e.event_type,e.title,e.date,e.date_tbd,e.status,coalesce(v.address,'Venue address to be confirmed') as address,coalesce(v.state,st.region,'TBC') as state,coalesce(v.country,st.country,'Malaysia') as country,e.maps_url as google_maps_url,e.format,e.entry_fee,e.registration_window,e.round1_time,e.registration_url,e.poster_url,e.prize_structure,e.highlights,e.external_url from events e join seasons s on s.id=e.season_id join stores st on st.id=e.store_id left join venues v on v.id=e.venue_id where e.event_type in ('store_championship','regional');
+create view store_detail_summary
+with (security_invoker = true)
+as
+select e.id,st.name as store_name,st.slug as store_slug,s.slug as season_slug,s.name as season_name,e.event_type,e.title,e.date,e.date_tbd,e.status,coalesce(v.address,'Venue address to be confirmed') as address,coalesce(v.state,st.region,'TBC') as state,coalesce(v.country,st.country,'Malaysia') as country,e.maps_url as google_maps_url,e.format,e.entry_fee,e.registration_window,e.round1_time,e.registration_url,e.poster_url,e.prize_structure,e.highlights,e.external_url
+from events e
+join seasons s on s.id=e.season_id
+join stores st on st.id=e.store_id
+left join venues v on v.id=e.venue_id
+where e.event_type in ('store_championship','regional')
+  and e.visibility='visible' and e.is_active is true
+  and coalesce((to_jsonb(st)->>'is_active')::boolean,true) is true
+  and (e.venue_id is null or (v.id is not null and v.is_active is true));

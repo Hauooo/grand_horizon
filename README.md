@@ -21,7 +21,7 @@ The site is designed to keep event information easy to scan and quick to use in 
 
 The project is now database-backed: Supabase stores season, store, venue, and event data, with the front end reading from it directly. `supabase-config.js` also ships a static `fallbackEvents` array so the site still renders something reasonable if Supabase is ever unreachable.
 
-Row Level Security is enabled on all tables (`seasons`, `stores`, `venues`, `events`), with `select`-only policies — the anon key embedded in `supabase-config.js` can read event data but cannot write to the database.
+`security-hardening.sql` defines the intended public read policies and revokes public write privileges. Apply it to the database before relying on those protections; the anon key embedded in `supabase-config.js` is public configuration, not a secret.
 
 The main page displays:
 
@@ -51,7 +51,12 @@ The Weatherlight Enterprise is currently the only fully-populated example (real 
 - `PRD Shore Champs Malaysia.csv` — original source event data for the PRD season board (now superseded by Supabase as the live source of truth)
 - `favicon.jpg` — site icon used for the browser tab
 - `supabase-config.js` — Supabase connection config and static fallback event data
-- `migration.sql` — schema (seasons/stores/venues/events), RLS policies, and view definitions (`season_event_summary`, `store_detail_summary`)
+- `index.js` / `weekly.js` — external dashboard and weekly-page scripts
+- `vercel.json` — deployment security headers
+- `security-hardening.sql` / `verify-public-access.sql` — manual database hardening and verification
+- `prd-season-supabase.sql` — initial schema, PRD data, and initial list view
+- `migration.sql` — optional event detail fields and detail-view definition
+- `cbl-season.sql` / `regionals-fix-and-kl-details.sql` — later season records and view refreshes
 - `stores/_template/` — shared `render.js` and `style.css` used by every store detail page
 - `stores/<Store Name>/index.html` — one lightweight wrapper per store (41 total), pointing the shared template at that store's slug
 
@@ -63,6 +68,8 @@ Run the SQL files in this order when launching a season:
    venue, and event rows to that file before running it.
 2. `archive-prd-season.sql` archives PRD. It is listed second so the CBL season
    record exists before PRD becomes archived.
+3. `security-hardening.sql` reapplies the restricted views, RLS policies, and
+   write revocations after the season scripts.
 
 The dashboard loads season metadata from `seasons`, accepts
 `?season=<slug>`, and remembers the selected season via `replaceState` when
@@ -76,6 +83,21 @@ To prepare a new season:
 - confirm regional names, dates, addresses, and map links
 - add CBL SQL store/venue/event upserts using explicit existing slugs
 - create thin wrapper pages for any genuinely new stores
+
+## Security hardening
+
+For an already-populated database, run only `security-hardening.sql`; do not rerun
+the seed/data scripts as part of this step. Then run `verify-public-access.sql`
+in the Supabase SQL editor. Both scripts are repeatable. The views use
+PostgreSQL 15+ `security_invoker` so underlying table RLS applies to the caller;
+the trade-off is that `anon` and `authenticated` also need `SELECT` grants on
+the referenced base tables. The migration grants those reads while restricting
+their rows and revoking all table write privileges.
+
+Deploy `vercel.json` with the site. Its CSP permits the pinned Supabase CDN,
+Google Fonts, same-origin API requests, the configured Supabase project, and
+HTTPS images. Existing inline CSS requires `'unsafe-inline'` in `style-src`;
+inline scripts have been moved to external files.
 
 ## Notes for future expansion
 

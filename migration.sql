@@ -12,7 +12,9 @@ alter table events add column if not exists highlights text;
 -- Detail-page view: one row per store championship, joined with venue + store slug.
 drop view if exists store_detail_summary;
 
-create view store_detail_summary as
+create view store_detail_summary
+with (security_invoker = true)
+as
 select
   e.id,
   st.name as store_name,
@@ -38,7 +40,11 @@ from events e
 join seasons s on s.id = e.season_id
 join stores st on st.id = e.store_id
 left join venues v on v.id = e.venue_id
-where e.event_type = 'store_championship';
+where e.event_type = 'store_championship'
+  and e.visibility = 'visible'
+  and e.is_active is true
+  and coalesce((to_jsonb(st) ->> 'is_active')::boolean, true) is true
+  and (e.venue_id is null or (v.id is not null and v.is_active is true));
 
 -- Migrate Weatherlight's real event details (from its existing static page) into the DB,
 -- so it's driven by the same system as every other store from now on.
