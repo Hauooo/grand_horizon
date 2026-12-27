@@ -28,9 +28,10 @@ The main page displays:
 - a database-driven season banner with the season logo, name, status, and guide
 - a season dropdown when two or more seasons exist
 - the newest active season by default, or the valid `?season=<slug>` selection
-- seasonal events, filterable by search, state, and status (all / date TBD / needs address)
+- seasonal events, filterable by search, state, country, and date status, with venue confirmation in a secondary filter, a clear-filters action, and a live result count
 - TBD-date events shown until confirmed
-- store cards with venue verification and map directions, linking through to each store's detail page
+- store cards with prominent dates, two-line venue addresses, map directions, and links through to each store's detail page
+- fallback events and an offline notice when live event data is unavailable
 - separate styling for regional tournaments
 Past-dated events are hidden for active seasons only. Archived seasons show all
 events, including past-dated ones. TBD-date events are always retained.
@@ -39,7 +40,7 @@ events, including past-dated ones. TBD-date events are always retained.
 
 Every store (41 total) has a detail page at `stores/<Store Name>/index.html`. Rather than 41 separate static files, each is a small wrapper that sets a `slug` and loads one shared template (`stores/_template/render.js` + `style.css`), which queries the `store_detail_summary` Supabase view for that store's data.
 
-Optional per-event fields — `format`, `entry_fee`, `registration_window`, `round1_time`, `registration_url`, `poster_url`, `prize_structure`, `highlights` — are nullable. A store's page shows whatever has been filled in and falls back to a plain "details coming soon" note for fields that have not. This means updating a store's info is a database edit, not an HTML edit, and pages upgrade automatically as organisers share their poster/prize details.
+Optional per-event fields — `format`, `entry_fee`, `registration_window`, `round1_time`, `registration_url`, `external_url`, `poster_url`, `prize_structure`, `highlights` — are nullable. A store's page shows whatever has been filled in and falls back to a plain "details coming soon" note for fields that have not. This means updating a store's info is a database edit, not an HTML edit, and pages upgrade automatically as organisers share their poster/prize details. Available registration, Omnidex, and directions links share one action row; dated events also offer an `.ics` download.
 
 The Weatherlight Enterprise is currently the only fully-populated example (real prize structure, entry fee, registration form, and poster image), migrated in from what was previously a one-off hardcoded page.
 
