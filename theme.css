@@ -1,0 +1,12 @@
+/* Shared Grand Horizon archive-ledger design tokens */
+:root {
+  --ink-0:#101220; --ink-1:#1A1D2E; --ink-2:#23273B; --line:#454a61;
+  --parchment:#EAE3D2; --parchment-mute:#b8b2a3;
+  --gold:#C9A24B; --gold-bright:#E4C878; --water:#79b4d8; --amber:#C97B3A;
+  --purple:#bca7ff; --focus:#f2d68a;
+  /* Detail-template compatibility aliases */
+  --bg:var(--ink-0); --bg-2:var(--ink-1); --panel:rgba(26,29,46,.96);
+  --text:var(--parchment); --muted:var(--parchment-mute); --cyan:var(--water);
+  --shadow:rgba(0,0,0,.42);
+}
+[hidden]{display:none!important}
