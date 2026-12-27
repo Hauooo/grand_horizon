@@ -5,7 +5,14 @@ alter table public.seasons enable row level security;
 alter table public.stores enable row level security;
 alter table public.venues enable row level security;
 alter table public.events enable row level security;
-alter table public.weekly_schedules enable row level security;
+
+do $$
+begin
+  if to_regclass('public.weekly_schedules') is not null then
+    execute 'alter table public.weekly_schedules enable row level security';
+  end if;
+end
+$$;
 
 -- Remove public-role policies first so old permissive policies cannot widen access.
 do $$
@@ -82,22 +89,30 @@ create policy events_public_read
     )
   );
 
-create policy weekly_schedules_public_read
-  on public.weekly_schedules
-  for select
-  to anon, authenticated
-  using (
-    coalesce((to_jsonb(weekly_schedules) ->> 'is_active')::boolean, true) is true
-    and exists (
-      select 1
-      from public.stores st
-      where (
-          st.id::text = to_jsonb(weekly_schedules) ->> 'store_id'
-          or st.slug = to_jsonb(weekly_schedules) ->> 'store_slug'
+do $$
+begin
+  if to_regclass('public.weekly_schedules') is not null then
+    execute $policy$
+      create policy weekly_schedules_public_read
+        on public.weekly_schedules
+        for select
+        to anon, authenticated
+        using (
+          coalesce((to_jsonb(weekly_schedules) ->> 'is_active')::boolean, true) is true
+          and exists (
+            select 1
+            from public.stores st
+            where (
+                st.id::text = to_jsonb(weekly_schedules) ->> 'store_id'
+                or st.slug = to_jsonb(weekly_schedules) ->> 'store_slug'
+              )
+              and coalesce((to_jsonb(st) ->> 'is_active')::boolean, true) is true
+          )
         )
-        and coalesce((to_jsonb(st) ->> 'is_active')::boolean, true) is true
-    )
-  );
+    $policy$;
+  end if;
+end
+$$;
 
 drop view if exists public.season_event_summary;
 create view public.season_event_summary
@@ -171,32 +186,40 @@ where e.event_type in ('store_championship', 'regional')
   and (e.venue_id is null or (v.id is not null and v.is_active is true));
 
 drop view if exists public.weekly_schedule_summary;
-create view public.weekly_schedule_summary
-with (security_invoker = true)
-as
-select
-  (to_jsonb(ws) ->> 'day_of_week')::integer as day_of_week,
-  case (to_jsonb(ws) ->> 'day_of_week')::integer
-    when 0 then 'Sunday'
-    when 1 then 'Monday'
-    when 2 then 'Tuesday'
-    when 3 then 'Wednesday'
-    when 4 then 'Thursday'
-    when 5 then 'Friday'
-    when 6 then 'Saturday'
-  end as day_name,
-  to_jsonb(ws) ->> 'start_time' as start_time,
-  to_jsonb(ws) ->> 'end_time' as end_time,
-  to_jsonb(ws) ->> 'notes' as notes,
-  st.name as store_name,
-  st.slug as store_slug,
-  coalesce(to_jsonb(ws) ->> 'state', st.region, 'TBC') as state
-from public.weekly_schedules ws
-join public.stores st
-  on st.id::text = to_jsonb(ws) ->> 'store_id'
-  or st.slug = to_jsonb(ws) ->> 'store_slug'
-where coalesce((to_jsonb(ws) ->> 'is_active')::boolean, true) is true
-  and coalesce((to_jsonb(st) ->> 'is_active')::boolean, true) is true;
+do $$
+begin
+  if to_regclass('public.weekly_schedules') is not null then
+    execute $view$
+      create view public.weekly_schedule_summary
+      with (security_invoker = true)
+      as
+      select
+        (to_jsonb(ws) ->> 'day_of_week')::integer as day_of_week,
+        case (to_jsonb(ws) ->> 'day_of_week')::integer
+          when 0 then 'Sunday'
+          when 1 then 'Monday'
+          when 2 then 'Tuesday'
+          when 3 then 'Wednesday'
+          when 4 then 'Thursday'
+          when 5 then 'Friday'
+          when 6 then 'Saturday'
+        end as day_name,
+        to_jsonb(ws) ->> 'start_time' as start_time,
+        to_jsonb(ws) ->> 'end_time' as end_time,
+        to_jsonb(ws) ->> 'notes' as notes,
+        st.name as store_name,
+        st.slug as store_slug,
+        coalesce(to_jsonb(ws) ->> 'state', st.region, 'TBC') as state
+      from public.weekly_schedules ws
+      join public.stores st
+        on st.id::text = to_jsonb(ws) ->> 'store_id'
+        or st.slug = to_jsonb(ws) ->> 'store_slug'
+      where coalesce((to_jsonb(ws) ->> 'is_active')::boolean, true) is true
+        and coalesce((to_jsonb(st) ->> 'is_active')::boolean, true) is true
+    $view$;
+  end if;
+end
+$$;
 
 grant usage on schema public to anon, authenticated;
 grant select on table
@@ -204,11 +227,17 @@ grant select on table
   public.stores,
   public.venues,
   public.events,
-  public.weekly_schedules,
   public.season_event_summary,
-  public.store_detail_summary,
-  public.weekly_schedule_summary
+  public.store_detail_summary
 to anon, authenticated;
+
+do $$
+begin
+  if to_regclass('public.weekly_schedules') is not null then
+    execute 'grant select on table public.weekly_schedules, public.weekly_schedule_summary to anon, authenticated';
+  end if;
+end
+$$;
 
 do $$
 declare
@@ -229,7 +258,15 @@ end
 $$;
 
 revoke insert, update, delete
-  on table public.season_event_summary, public.store_detail_summary, public.weekly_schedule_summary
+  on table public.season_event_summary, public.store_detail_summary
   from public, anon, authenticated;
+
+do $$
+begin
+  if to_regclass('public.weekly_schedule_summary') is not null then
+    execute 'revoke insert, update, delete on table public.weekly_schedule_summary from public, anon, authenticated';
+  end if;
+end
+$$;
 
 commit;

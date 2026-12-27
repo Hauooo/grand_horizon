@@ -93,6 +93,8 @@ PostgreSQL 15+ `security_invoker` so underlying table RLS applies to the caller;
 the trade-off is that `anon` and `authenticated` also need `SELECT` grants on
 the referenced base tables. The migration grants those reads while restricting
 their rows and revoking all table write privileges.
+`weekly_schedules` is optional: if the table is absent, the migration skips its
+policy and summary view, and the verification script reports that it is absent.
 
 Deploy `vercel.json` with the site. Its CSP permits the pinned Supabase CDN,
 Google Fonts, same-origin API requests, the configured Supabase project, and

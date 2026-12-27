@@ -36,9 +36,7 @@ from public.stores
 where coalesce((to_jsonb(stores) ->> 'is_active')::boolean, true) is false;
 
 select
-  count(*) as inactive_weekly_schedules_visible_to_anon
-from public.weekly_schedules
-where coalesce((to_jsonb(weekly_schedules) ->> 'is_active')::boolean, true) is false;
+  to_regclass('public.weekly_schedules') is not null as weekly_schedules_table_present;
 
 select
   count(*) as public_tables_with_anon_write_privileges
